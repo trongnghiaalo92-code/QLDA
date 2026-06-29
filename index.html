@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hưng Phước PM – Quản Lý Dự Án</title>
+  <meta name="description" content="Hệ thống quản lý dự án chuyên nghiệp cho Công ty Hưng Phước – theo dõi ngân sách, vật tư, nhà thầu và tiến độ.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="js/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="css/style_v3.css">
+  <style>
+    #sidebar {
+      width: 550px !important;
+      min-width: 550px !important;
+    }
+    #main-wrapper {
+      margin-left: 550px !important;
+    }
+    .nav-item .nav-label {
+      white-space: nowrap !important;
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div class="login-bg">
+    <div class="login-orb login-orb-1"></div>
+    <div class="login-orb login-orb-2"></div>
+    <div class="login-orb login-orb-3"></div>
+  </div>
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-icon">HP</div>
+      <div>
+        <div class="logo-main">Hưng Phước</div>
+        <div class="logo-sub">Project Management System</div>
+      </div>
+    </div>
+    <h1 class="login-title">Chào Mừng Trở Lại</h1>
+    <p class="login-desc">Đăng nhập để quản lý dự án của bạn</p>
+    <div id="login-error" class="login-error hidden"></div>
+    <form id="login-form">
+      <div class="form-group">
+        <label class="form-label">Tên đăng nhập</label>
+        <div class="input-wrapper">
+          <span class="input-icon">👤</span>
+          <input type="text" id="login-username" class="form-input" placeholder="Nhập tên đăng nhập" autocomplete="username">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mật khẩu</label>
+        <div class="input-wrapper">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="login-password" class="form-input" placeholder="Nhập mật khẩu" autocomplete="current-password">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" id="login-btn">
+        Đăng Nhập <span>→</span>
+      </button>
+    </form>
+    <div class="login-hint">
+      <p>Demo: <code>admin / nghia123</code> &nbsp;|&nbsp; <code>manager / manager123</code></p>
+    </div>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div id="app-shell" class="hidden">
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" style="width: 600px !important; min-width: 600px !important; max-width: 600px !important; flex-basis: 600px !important; flex-shrink: 0 !important;">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="logo-icon-sm">HP</div>
+        <div>
+          <div class="sidebar-logo-main">Hưng Phước</div>
+          <div class="sidebar-logo-sub">PM System</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-project-selector">
+      <label class="selector-label">📁 Dự Án Hiện Tại</label>
+      <select id="project-selector" class="project-select">
+        <option value="">-- Tất cả dự án --</option>
+      </select>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Tổng Quan</div>
+      <a href="#" class="nav-item active" data-page="dashboard" id="nav-dashboard">
+        <span class="nav-icon">📊</span><span class="nav-label">Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-page="projects" id="nav-projects">
+        <span class="nav-icon">📋</span><span class="nav-label">Danh Sách Dự Án</span>
+      </a>
+
+      <div class="nav-section-label">Quản Lý Dự Án</div>
+      <a href="#" class="nav-item" data-page="budget" id="nav-budget">
+        <span class="nav-icon">💰</span><span class="nav-label">Ngân Sách</span>
+      </a>
+      <a href="#" class="nav-item" data-page="materials" id="nav-materials">
+        <span class="nav-icon">🧱</span><span class="nav-label">Định Mức Vật Tư</span>
+        <span id="materials-badge" style="font-size:29px;background:rgba(6,214,160,0.2);color:var(--success);padding:1px 5px;border-radius:6px;margin-left:auto">LIVE</span>
+      </a>
+      <a href="#" class="nav-item" data-page="contractors" id="nav-contractors">
+        <span class="nav-icon">🏗️</span><span class="nav-label">Kế Hoạch Nhà Thầu</span>
+        <span id="ntp-badge" style="font-size:32px;background:rgba(6,214,160,0.2);color:var(--success);padding:1px 5px;border-radius:6px;margin-left:auto">LIVE</span>
+      </a>
+      <a href="#" class="nav-item" data-page="matplan" id="nav-matplan">
+        <span class="nav-icon">📦</span><span class="nav-label">Kế Hoạch Trình Mẫu</span>
+        <span id="matplan-badge" style="font-size:32px;background:rgba(6,214,160,0.2);color:var(--success);padding:1px 5px;border-radius:6px;margin-left:auto">LIVE</span>
+      </a>
+      <a href="#" class="nav-item" data-page="charts" id="nav-charts">
+        <span class="nav-icon">📈</span><span class="nav-label">Báo Cáo & Biểu Đồ</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-user">
+      <div class="user-avatar" id="sidebar-avatar">A</div>
+      <div class="user-info">
+        <div class="user-name" id="sidebar-name">Admin</div>
+        <div class="user-role" id="sidebar-role">Quản trị viên</div>
+      </div>
+      <button class="logout-btn" id="logout-btn" title="Đăng xuất">⎋</button>
+    </div>
+  </aside>
+
+  <!-- MAIN WRAPPER -->
+  <div id="main-wrapper" style="margin-left: 600px !important;">
+    <header id="topbar">
+      <div class="topbar-left">
+        <button class="topbar-menu-btn" id="topbar-menu-btn">☰</button>
+        <h2 id="page-title">Dashboard</h2><span style="font-size:30px;color:#06d6a0;margin-left:12px;font-weight:normal">(Giao diện chữ to)</span>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-time" id="topbar-time"></div>
+        <div class="topbar-user-badge">
+          <div class="badge-avatar" id="topbar-avatar">A</div>
+          <span id="topbar-name">Admin</span>
+        </div>
+      </div>
+    </header>
+    <main id="main-content">
+      <div class="page-loading">
+        <div class="loading-spinner"></div>
+        <p>Đang tải...</p>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-overlay" class="modal-overlay hidden">
+  <div class="modal-container" id="modal-container">
+    <div class="modal-header">
+      <h3 class="modal-title" id="modal-title">Modal</h3>
+      <button class="modal-close" id="modal-close">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer">
+      <button class="btn btn-ghost" id="modal-cancel">Hủy</button>
+      <button class="btn btn-primary" id="modal-save">Lưu</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div id="confirm-overlay" class="modal-overlay hidden">
+  <div class="modal-container confirm-modal">
+    <div class="modal-header">
+      <h3 class="modal-title">⚠️ Xác Nhận</h3>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-message">Bạn có chắc muốn xóa mục này không?</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="confirm-cancel">Hủy</button>
+      <button class="btn btn-danger" id="confirm-ok">Xóa</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast-container"></div>
+
+<script src="data/ntp_data.js" id="ntp-data-script"></script>
+<script src="data/matplan_data.js" id="matplan-data-script"></script>
+<script src="data/materials_limit_data.js" id="materials-data-script"></script>
+<script src="data/budget_data.js" id="budget-data-script"></script>
+<script src="js/db.js?v=10"></script>
+<script src="js/auth.js?v=10"></script>
+<script src="js/projects.js?v=10"></script>
+<script src="js/budget.js?v=10"></script>
+<script src="js/materials_live_v2.js?v=2"></script>
+<script src="js/contractors.js?v=11"></script>
+<script src="js/matplan.js?v=10"></script>
+<script src="js/charts.js?v=10"></script>
+<script src="js/app.js?v=20"></script>
+</body>
+</html>
